@@ -8,7 +8,10 @@ import {
 } from "@/components/ui/card";
 import { ThemePicker } from "./theme-picker";
 
-export const metadata: Metadata = { title: "Settings" };
+export const metadata: Metadata = {
+  title: "Settings",
+  description: "Settings for this WorkBot deployment.",
+};
 
 export default function SettingsPage() {
   return (
