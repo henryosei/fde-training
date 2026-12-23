@@ -16,7 +16,10 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: { default: "WorkBot", template: "%s | WorkBot" },
-  description: "An enterprise workflow platform.",
+  description:
+    "WorkBot answers questions, files requests and runs workflows for operations, finance and support teams.",
+  // Next.js fills the Open Graph title and description from the page's own.
+  openGraph: { siteName: "WorkBot", type: "website" },
 };
 
 // Runs before first paint so a dark OS theme does not flash light.
