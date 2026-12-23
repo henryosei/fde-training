@@ -49,8 +49,8 @@ A Server Component renders on the server and sends no JavaScript to the browser.
 
 ### One module reads `process.env`
 
-- Only `src/lib/env.ts` may read `process.env`. Create it with the first variable; everything else imports from it.
-- Start it with `import "server-only"`, so importing it from a Client Component fails the build. Pass a value the browser needs down as a prop, and never pass a secret.
+- Only `src/lib/config.ts` may read `process.env`; everything else imports `config` from it.
+- It starts with `import "server-only"`, so importing it from a Client Component fails the build. Pass a value the browser needs down as a prop, and never pass a secret.
 - Validate required variables there and throw an error that names the missing one.
 - List every variable in `.env.example` with a placeholder. Never commit `.env` files.
 
