@@ -60,6 +60,17 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           </nav>
         </header>
         {children}
+        <footer className="border-t">
+          <div className="mx-auto flex w-full max-w-5xl items-center justify-between px-6 py-6 text-sm text-muted-foreground">
+            <p>WorkBot</p>
+            <a
+              href="https://github.com/henryosei/fde-training"
+              className="hover:underline"
+            >
+              Source on GitHub
+            </a>
+          </div>
+        </footer>
       </body>
     </html>
   );
