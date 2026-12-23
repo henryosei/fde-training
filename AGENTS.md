@@ -26,6 +26,8 @@ Use pnpm. `pnpm-lock.yaml` is the only lockfile.
 | `pnpm start`                        | Serve the production build                               |
 | `pnpm dlx shadcn@latest add <name>` | Add a shadcn/ui component                                |
 
+Claude Code setup in `.claude/`: the skills `/component`, `/api-route`, `/pre-deploy` and `/pr-review`; the reviewers `bug-hunter`, `performance-reviewer` and `security-reviewer`, which `/pr-review` runs in parallel; and a hook in `settings.json` that runs Prettier on each file changed with Edit or Write.
+
 ## Conventions
 
 Every change must follow these.
