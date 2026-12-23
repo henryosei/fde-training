@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import Link from "next/link";
+import { buttonVariants } from "@/components/ui/button";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -18,18 +19,14 @@ export const metadata: Metadata = {
   description: "An enterprise workflow platform.",
 };
 
-// Runs before first paint so a saved dark theme does not flash light.
+// Runs before first paint so a dark OS theme does not flash light.
 const themeScript = `(function () {
   var media = matchMedia("(prefers-color-scheme: dark)");
   function apply() {
-    var theme = null;
-    try { theme = localStorage.getItem("theme"); } catch (e) {}
-    var dark = theme === "dark" || (theme !== "light" && media.matches);
-    document.documentElement.classList.toggle("dark", dark);
+    document.documentElement.classList.toggle("dark", media.matches);
   }
   apply();
   media.addEventListener("change", apply);
-  addEventListener("storage", apply);
 })()`;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -46,12 +43,15 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <header className="border-b">
           <nav
             aria-label="Main"
-            className="mx-auto flex w-full max-w-3xl items-center justify-between px-6 py-4 text-sm"
+            className="mx-auto flex h-14 w-full max-w-5xl items-center justify-between px-6"
           >
-            <Link href="/" className="font-semibold">
+            <Link href="/" className="font-semibold tracking-tight">
               WorkBot
             </Link>
-            <Link href="/settings" className="hover:underline">
+            <Link
+              href="/settings"
+              className={buttonVariants({ variant: "ghost", size: "sm" })}
+            >
               Settings
             </Link>
           </nav>
