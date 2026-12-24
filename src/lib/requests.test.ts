@@ -4,7 +4,7 @@ import { createRequest, listRequests, type RequestInput } from "@/lib/requests";
 const valid: RequestInput = {
   title: "New laptop",
   details: "The old one no longer charges.",
-  team: "it",
+  team: "operations",
   priority: "high",
 };
 
@@ -31,7 +31,10 @@ test("createRequest trims the title and details", async () => {
 });
 
 test("createRequest fills in details, priority and status", async () => {
-  const created = await createRequest({ title: "New laptop", team: "it" });
+  const created = await createRequest({
+    title: "New laptop",
+    team: "operations",
+  });
 
   expect(created).toMatchObject({
     details: "",
