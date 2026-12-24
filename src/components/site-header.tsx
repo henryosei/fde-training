@@ -11,12 +11,20 @@ export function SiteHeader() {
         <Link href="/" className="font-semibold tracking-tight">
           WorkBot
         </Link>
-        <Link
-          href="/settings"
-          className={buttonVariants({ variant: "ghost", size: "sm" })}
-        >
-          Settings
-        </Link>
+        <div className="flex gap-1">
+          <Link
+            href="/requests"
+            className={buttonVariants({ variant: "ghost", size: "sm" })}
+          >
+            Requests
+          </Link>
+          <Link
+            href="/settings"
+            className={buttonVariants({ variant: "ghost", size: "sm" })}
+          >
+            Settings
+          </Link>
+        </div>{" "}
       </nav>
     </header>
   );
