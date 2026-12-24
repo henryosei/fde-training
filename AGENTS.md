@@ -4,11 +4,11 @@ WorkBot is an enterprise workflow platform, built week by week in this one repos
 
 The first features are small, and each ships through its own pull request:
 
-| Feature         | Route             | File                          |
-| --------------- | ----------------- | ----------------------------- |
-| Landing page    | `/`               | `src/app/page.tsx`            |
-| Settings page   | `/settings`       | `src/app/settings/page.tsx`   |
-| Health endpoint | `GET /api/health` | `src/app/api/health/route.ts` |
+| Feature         | Route             | File                              |
+| --------------- | ----------------- | --------------------------------- |
+| Landing page    | `/`               | `src/app/page.tsx`                |
+| Settings page   | `/admin/settings` | `src/app/admin/settings/page.tsx` |
+| Health endpoint | `GET /api/health` | `src/app/api/health/route.ts`     |
 
 ## Commands
 

@@ -5,7 +5,10 @@ import { usePathname } from "next/navigation";
 import { buttonVariants } from "@/components/ui/button";
 
 // Add a link here with each new page under /admin.
-const links = [{ href: "/admin", label: "Overview" }];
+const links = [
+  { href: "/admin", label: "Overview" },
+  { href: "/admin/settings", label: "Settings" },
+];
 
 export function AdminNav() {
   const pathname = usePathname();
