@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { RequestsTable } from "@/components/requests-table";
 import { buttonVariants } from "@/components/ui/button";
 import { listRequests } from "@/lib/requests";
-import { RequestsTable } from "./requests-table";
 
 export const metadata: Metadata = {
   title: "Requests",
