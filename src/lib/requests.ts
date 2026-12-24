@@ -1,14 +1,28 @@
 import { z } from "zod";
 
-export const teams = ["it", "hr", "finance", "operations"] as const;
+export const teams = ["operations", "finance", "support"] as const;
 export const priorities = ["low", "medium", "high", "urgent"] as const;
 export const statuses = ["new", "in-progress", "done"] as const;
 
+export const teamLabels: Record<(typeof teams)[number], string> = {
+  operations: "Operations",
+  finance: "Finance",
+  support: "Support",
+};
+
 export const requestSchema = z.object({
-  title: z.string().trim().min(1, "Enter a title").max(120),
-  details: z.string().trim().max(5000).default(""),
-  team: z.enum(teams),
-  priority: z.enum(priorities).default("medium"),
+  title: z
+    .string()
+    .trim()
+    .min(1, "Enter a title")
+    .max(120, "Use at most 120 characters"),
+  details: z
+    .string()
+    .trim()
+    .max(5000, "Use at most 5000 characters")
+    .default(""),
+  team: z.enum(teams, "Choose a team"),
+  priority: z.enum(priorities, "Choose a priority").default("medium"),
 });
 
 /** What a caller sends: fields with a default are optional. */
