@@ -38,7 +38,7 @@ export default function Home() {
         operations, finance and support teams, and for the customers they serve.
       </p>
       <div className="mt-8 flex flex-wrap gap-3">
-        <Link href="/settings" className={buttonVariants({ size: "lg" })}>
+        <Link href="/admin/settings" className={buttonVariants({ size: "lg" })}>
           Open settings
           <ArrowRight aria-hidden />
         </Link>

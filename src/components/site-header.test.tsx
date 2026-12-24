@@ -8,5 +8,5 @@ test("SiteHeader shows WorkBot and links to home, requests and settings", () => 
   expect(markup).toContain("WorkBot");
   expect(markup).toContain('href="/"');
   expect(markup).toContain('href="/requests"');
-  expect(markup).toContain('href="/settings"');
+  expect(markup).toContain('href="/admin/settings"');
 });
