@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
-import Link from "next/link";
-import { buttonVariants } from "@/components/ui/button";
+import { SiteHeader } from "@/components/site-header";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -43,22 +42,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body className="flex min-h-full flex-col dark:scheme-dark">
-        <header className="border-b">
-          <nav
-            aria-label="Main"
-            className="mx-auto flex h-14 w-full max-w-5xl items-center justify-between px-6"
-          >
-            <Link href="/" className="font-semibold tracking-tight">
-              WorkBot
-            </Link>
-            <Link
-              href="/settings"
-              className={buttonVariants({ variant: "ghost", size: "sm" })}
-            >
-              Settings
-            </Link>
-          </nav>
-        </header>
+        <SiteHeader />
         {children}
         <footer className="border-t">
           <div className="mx-auto flex w-full max-w-5xl items-center justify-between px-6 py-6 text-sm text-muted-foreground">
