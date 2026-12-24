@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { priorities, teamLabels, teams } from "@/lib/requests";
+import { priorities, priorityLabels, teamLabels, teams } from "@/lib/requests";
 import { RequestForm } from "./request-form";
 
 export const metadata: Metadata = {
@@ -15,7 +15,7 @@ export default function NewRequestPage() {
         teams={teams.map((value) => ({ value, label: teamLabels[value] }))}
         priorities={priorities.map((value) => ({
           value,
-          label: value[0].toUpperCase() + value.slice(1),
+          label: priorityLabels[value],
         }))}
       />
     </main>

@@ -10,6 +10,19 @@ export const teamLabels: Record<(typeof teams)[number], string> = {
   support: "Support",
 };
 
+export const priorityLabels: Record<(typeof priorities)[number], string> = {
+  low: "Low",
+  medium: "Medium",
+  high: "High",
+  urgent: "Urgent",
+};
+
+export const statusLabels: Record<(typeof statuses)[number], string> = {
+  new: "New",
+  "in-progress": "In progress",
+  done: "Done",
+};
+
 export const requestSchema = z.object({
   title: z
     .string()

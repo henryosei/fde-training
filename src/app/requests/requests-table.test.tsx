@@ -1,0 +1,48 @@
+import { renderToStaticMarkup } from "react-dom/server";
+import { expect, test } from "vitest";
+import { RequestsTable } from "@/app/requests/requests-table";
+import type { WorkRequest } from "@/lib/requests";
+
+const laptop: WorkRequest = {
+  id: "1",
+  title: "New laptop",
+  details: "",
+  team: "operations",
+  priority: "urgent",
+  status: "in-progress",
+  createdAt: new Date(0),
+};
+const refund: WorkRequest = {
+  ...laptop,
+  id: "2",
+  title: "Refund",
+  team: "finance",
+  priority: "low",
+  status: "new",
+};
+
+test("every request is a row, in the given order", () => {
+  const markup = renderToStaticMarkup(
+    <RequestsTable requests={[laptop, refund]} />,
+  );
+  const rows = markup.match(/<tr.*?<\/tr>/g) ?? [];
+
+  expect(rows).toHaveLength(3); // the header and two requests
+  expect(rows[1]).toContain("New laptop");
+  expect(rows[1]).toContain("Operations");
+  expect(rows[2]).toContain("Refund");
+});
+
+test("priority and status are badges with readable labels", () => {
+  const markup = renderToStaticMarkup(<RequestsTable requests={[laptop]} />);
+
+  expect(markup).toMatch(/data-slot="badge"[^>]*>Urgent</);
+  expect(markup).toMatch(/data-slot="badge"[^>]*>In progress</);
+});
+
+test("no requests shows an empty state instead of a table", () => {
+  const markup = renderToStaticMarkup(<RequestsTable requests={[]} />);
+
+  expect(markup).toContain("No requests yet");
+  expect(markup).not.toContain("<table");
+});
