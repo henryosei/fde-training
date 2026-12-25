@@ -96,3 +96,16 @@ export async function listRequests({
 export async function getRequest(id: string): Promise<WorkRequest | undefined> {
   return store().find((request) => request.id === id);
 }
+
+/** Returns undefined for an unknown id. Rejects an unknown status with a ZodError. */
+export async function updateRequestStatus(
+  id: string,
+  status: unknown,
+): Promise<WorkRequest | undefined> {
+  const parsed = z.enum(statuses).parse(status);
+  const requests = store();
+  const index = requests.findIndex((request) => request.id === id);
+  if (index === -1) return undefined;
+  // Replaced, not mutated, so requests already handed out do not change.
+  return (requests[index] = { ...requests[index], status: parsed });
+}
