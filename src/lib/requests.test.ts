@@ -1,5 +1,10 @@
 import { beforeEach, expect, test, vi } from "vitest";
-import { createRequest, listRequests, type RequestInput } from "@/lib/requests";
+import {
+  createRequest,
+  listRequests,
+  requestFilterSchema,
+  type RequestInput,
+} from "@/lib/requests";
 
 const valid: RequestInput = {
   title: "New laptop",
@@ -78,4 +83,36 @@ test("requests survive a module reload", async () => {
 
   expect(reloaded.listRequests).not.toBe(listRequests);
   expect(await reloaded.listRequests()).toEqual([created]);
+});
+
+test("listRequests returns only requests that match every filter", async () => {
+  const finance = await createRequest({ ...valid, team: "finance" });
+  const operations = await createRequest(valid);
+  const done = await createRequest(valid);
+  globalThis.workbotRequests!.find(({ id }) => id === done.id)!.status = "done";
+
+  expect(await listRequests({ team: "finance" })).toEqual([finance]);
+  expect(await listRequests({ status: "new" })).toEqual([operations, finance]);
+  expect(await listRequests({ team: "operations", status: "new" })).toEqual([
+    operations,
+  ]);
+  expect(await listRequests({ team: "support" })).toEqual([]);
+});
+
+test.each([
+  [
+    "known values",
+    { team: "finance", status: "done" },
+    { team: "finance", status: "done" },
+  ],
+  [
+    "an unknown value beside a known one",
+    { team: "space", status: "done" },
+    { status: "done" },
+  ],
+  ["a repeated value", { team: ["finance", "support"] }, {}],
+  ["an unknown key", { page: "2" }, {}],
+  ["an empty value", { team: "" }, {}],
+])("requestFilterSchema parses %s", (_, query, filter) => {
+  expect(requestFilterSchema.parse(query)).toEqual(filter);
 });

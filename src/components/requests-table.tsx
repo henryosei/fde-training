@@ -30,13 +30,24 @@ const statusVariants: Record<WorkRequest["status"], BadgeVariant> = {
   done: "outline",
 };
 
-export function RequestsTable({ requests }: { requests: WorkRequest[] }) {
+export function RequestsTable({
+  requests,
+  filtered = false,
+}: {
+  requests: WorkRequest[];
+  /** Whether a filter may be why there are no requests. */
+  filtered?: boolean;
+}) {
   if (requests.length === 0) {
     return (
       <div className="rounded-lg border border-dashed px-6 py-16 text-center">
-        <p className="font-medium">No requests yet</p>
+        <p className="font-medium">
+          {filtered ? "No matching requests" : "No requests yet"}
+        </p>
         <p className="mt-1 text-sm text-muted-foreground">
-          Requests appear here once someone files one.
+          {filtered
+            ? "Choose another team or status to see more."
+            : "Requests appear here once someone files one."}
         </p>
       </div>
     );
