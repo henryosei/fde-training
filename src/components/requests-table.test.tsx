@@ -40,6 +40,15 @@ test("priority and status are badges with readable labels", () => {
   expect(markup).toMatch(/data-slot="badge"[^>]*>In progress</);
 });
 
+test("each row links to its request", () => {
+  const markup = renderToStaticMarkup(
+    <RequestsTable requests={[laptop, refund]} />,
+  );
+
+  expect(markup).toMatch(/href="\/requests\/1"[^>]*>New laptop</);
+  expect(markup).toMatch(/href="\/requests\/2"[^>]*>Refund</);
+});
+
 test("no requests shows an empty state instead of a table", () => {
   const markup = renderToStaticMarkup(<RequestsTable requests={[]} />);
 

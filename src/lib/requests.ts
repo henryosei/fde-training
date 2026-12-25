@@ -92,3 +92,7 @@ export async function listRequests({
     )
     .toReversed();
 }
+
+export async function getRequest(id: string): Promise<WorkRequest | undefined> {
+  return store().find((request) => request.id === id);
+}

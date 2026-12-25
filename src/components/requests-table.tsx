@@ -1,5 +1,5 @@
-import type { ComponentProps } from "react";
-import { Badge } from "@/components/ui/badge";
+import Link from "next/link";
+import { PriorityBadge, StatusBadge } from "@/components/request-badges";
 import {
   Table,
   TableBody,
@@ -8,27 +8,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import {
-  priorityLabels,
-  statusLabels,
-  teamLabels,
-  type WorkRequest,
-} from "@/lib/requests";
-
-type BadgeVariant = ComponentProps<typeof Badge>["variant"];
-
-const priorityVariants: Record<WorkRequest["priority"], BadgeVariant> = {
-  low: "outline",
-  medium: "outline",
-  high: "secondary",
-  urgent: "destructive",
-};
-
-const statusVariants: Record<WorkRequest["status"], BadgeVariant> = {
-  new: "default",
-  "in-progress": "secondary",
-  done: "outline",
-};
+import { teamLabels, type WorkRequest } from "@/lib/requests";
 
 export function RequestsTable({
   requests,
@@ -67,18 +47,19 @@ export function RequestsTable({
         {requests.map((request) => (
           <TableRow key={request.id}>
             <TableCell className="min-w-48 font-medium wrap-anywhere whitespace-normal">
-              {request.title}
+              <Link
+                href={`/requests/${request.id}`}
+                className="underline-offset-4 hover:underline"
+              >
+                {request.title}
+              </Link>
             </TableCell>
             <TableCell>{teamLabels[request.team]}</TableCell>
             <TableCell>
-              <Badge variant={priorityVariants[request.priority]}>
-                {priorityLabels[request.priority]}
-              </Badge>
+              <PriorityBadge priority={request.priority} />
             </TableCell>
             <TableCell>
-              <Badge variant={statusVariants[request.status]}>
-                {statusLabels[request.status]}
-              </Badge>
+              <StatusBadge status={request.status} />
             </TableCell>
           </TableRow>
         ))}

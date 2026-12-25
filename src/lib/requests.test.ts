@@ -1,6 +1,7 @@
 import { beforeEach, expect, test, vi } from "vitest";
 import {
   createRequest,
+  getRequest,
   listRequests,
   requestFilterSchema,
   type RequestInput,
@@ -67,6 +68,14 @@ test("listRequests returns the newest request first", async () => {
 
   expect(first.id).not.toBe(second.id);
   expect(await listRequests()).toEqual([second, first]);
+});
+
+test("getRequest finds a request by id", async () => {
+  const created = await createRequest(valid);
+  await createRequest(valid);
+
+  expect(await getRequest(created.id)).toEqual(created);
+  expect(await getRequest("unknown")).toBeUndefined();
 });
 
 test("changing the returned list does not change the stored one", async () => {
