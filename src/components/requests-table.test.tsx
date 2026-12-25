@@ -46,3 +46,10 @@ test("no requests shows an empty state instead of a table", () => {
   expect(markup).toContain("No requests yet");
   expect(markup).not.toContain("<table");
 });
+
+test("the empty state says when a filter is why nothing shows", () => {
+  const markup = renderToStaticMarkup(<RequestsTable requests={[]} filtered />);
+
+  expect(markup).toContain("No matching requests");
+  expect(markup).not.toContain("No requests yet");
+});

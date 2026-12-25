@@ -48,6 +48,14 @@ export type WorkRequest = z.infer<typeof requestSchema> & {
   createdAt: Date;
 };
 
+/** Parses a query string's filters. An unknown or repeated value is ignored. */
+export const requestFilterSchema = z.object({
+  team: z.enum(teams).optional().catch(undefined),
+  status: z.enum(statuses).optional().catch(undefined),
+});
+
+export type RequestFilter = z.infer<typeof requestFilterSchema>;
+
 declare global {
   var workbotRequests: WorkRequest[] | undefined;
 }
@@ -71,7 +79,16 @@ export async function createRequest(input: unknown): Promise<WorkRequest> {
   return request;
 }
 
-/** Newest first. */
-export async function listRequests(): Promise<WorkRequest[]> {
-  return store().toReversed();
+/** Newest first. Leave a filter out to match every value. */
+export async function listRequests({
+  team,
+  status,
+}: RequestFilter = {}): Promise<WorkRequest[]> {
+  return store()
+    .filter(
+      (request) =>
+        (!team || request.team === team) &&
+        (!status || request.status === status),
+    )
+    .toReversed();
 }
