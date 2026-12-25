@@ -33,13 +33,13 @@ export function parsePolicy(slug: string, source: string): Policy {
 }
 
 /**
- * Every policy, by title. Reads are synchronous so that Next.js can include
- * them in the prerendered pages.
+ * Every policy, by title. Skips CLAUDE.md, the guide to writing them. Reads
+ * are synchronous so that Next.js can include them in the prerendered pages.
  */
 export function listPolicies(): Policy[] {
   const folder = path.join(process.cwd(), "content/policies");
   return readdirSync(folder)
-    .filter((file) => file.endsWith(".md"))
+    .filter((file) => file.endsWith(".md") && file !== "CLAUDE.md")
     .map((file) =>
       parsePolicy(
         path.basename(file, ".md"),
