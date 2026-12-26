@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { track } from "@/lib/analytics";
 import { requestSchema } from "@/lib/request-model";
 import { createRequest } from "@/lib/requests";
 
@@ -26,6 +27,7 @@ export async function submitRequest(
     return { values, errors: z.flattenError(result.error).fieldErrors };
   }
 
-  await createRequest(result.data);
+  const { id, team, priority } = await createRequest(result.data);
+  await track("request_submitted", { requestId: id, team, priority });
   redirect("/requests");
 }

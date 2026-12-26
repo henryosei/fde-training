@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { isActionRefresh, track } from "@/lib/analytics";
 import { getRequest } from "@/lib/requests";
 import { RequestDetail } from "./request-detail";
 import { StatusButtons } from "./status-buttons";
@@ -40,6 +41,12 @@ async function LiveRequest({
   const request = await getRequest(id);
   // Too late to change the status code; src/proxy.ts sends the 404.
   if (!request) notFound();
+  if (!(await isActionRefresh())) {
+    await track("request_viewed", {
+      requestId: request.id,
+      team: request.team,
+    });
+  }
   return (
     <>
       <RequestDetail request={request} />
