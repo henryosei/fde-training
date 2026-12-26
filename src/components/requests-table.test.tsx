@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, test } from "vitest";
 import { RequestsTable } from "@/components/requests-table";
-import type { WorkRequest } from "@/lib/requests";
+import type { WorkRequest } from "@/lib/request-model";
 
 const laptop: WorkRequest = {
   id: "1",

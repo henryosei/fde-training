@@ -9,6 +9,7 @@ coverage/
 .DS_Store
 *.log
 .vercel/
+.data/
 .turbo/
 out/
 *.pem

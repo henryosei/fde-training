@@ -1,81 +1,32 @@
-import { z } from "zod";
+import { query } from "@/lib/db";
+import {
+  requestSchema,
+  requestUpdateSchema,
+  workRequestSchema,
+  type RequestFilter,
+  type WorkRequest,
+} from "@/lib/request-model";
 
-export const teams = ["operations", "finance", "support"] as const;
-export const priorities = ["low", "medium", "high", "urgent"] as const;
-export const statuses = ["new", "in-progress", "done"] as const;
+const columns = `id, title, details, team, priority, status,
+  created_at as "createdAt"`;
 
-export const teamLabels: Record<(typeof teams)[number], string> = {
-  operations: "Operations",
-  finance: "Finance",
-  support: "Support",
-};
-
-export const priorityLabels: Record<(typeof priorities)[number], string> = {
-  low: "Low",
-  medium: "Medium",
-  high: "High",
-  urgent: "Urgent",
-};
-
-export const statusLabels: Record<(typeof statuses)[number], string> = {
-  new: "New",
-  "in-progress": "In progress",
-  done: "Done",
-};
-
-export const requestSchema = z.object({
-  title: z
-    .string()
-    .trim()
-    .min(1, "Enter a title")
-    .max(120, "Use at most 120 characters"),
-  details: z
-    .string()
-    .trim()
-    .max(5000, "Use at most 5000 characters")
-    .default(""),
-  team: z.enum(teams, "Choose a team"),
-  priority: z.enum(priorities, "Choose a priority").default("medium"),
-});
-
-/** What a caller sends: fields with a default are optional. */
-export type RequestInput = z.input<typeof requestSchema>;
-
-/** A stored request. Not named Request, which is the web standard's type. */
-export type WorkRequest = z.infer<typeof requestSchema> & {
-  id: string;
-  status: (typeof statuses)[number];
-  createdAt: Date;
-};
-
-/** Parses a query string's filters. An unknown or repeated value is ignored. */
-export const requestFilterSchema = z.object({
-  team: z.enum(teams).optional().catch(undefined),
-  status: z.enum(statuses).optional().catch(undefined),
-});
-
-export type RequestFilter = z.infer<typeof requestFilterSchema>;
-
-declare global {
-  var workbotRequests: WorkRequest[] | undefined;
-}
-
-// On globalThis because `next dev` reloads this module on edits, which would
-// empty a module-level list. Still lost on restart, and each server instance
-// has its own list, until WB-17 moves requests to Postgres.
-function store() {
-  return (globalThis.workbotRequests ??= []);
+/** Rejects with a ZodError if a stored row is not a valid request. */
+async function queryRequests(
+  text: string,
+  params: unknown[],
+): Promise<WorkRequest[]> {
+  return workRequestSchema.array().parse(await query(text, params));
 }
 
 /** Validates unknown input. Rejects with a ZodError if it is not a request. */
 export async function createRequest(input: unknown): Promise<WorkRequest> {
-  const request: WorkRequest = {
-    ...requestSchema.parse(input),
-    id: crypto.randomUUID(),
-    status: "new",
-    createdAt: new Date(),
-  };
-  store().push(request);
+  const { title, details, team, priority } = requestSchema.parse(input);
+  const [request] = await queryRequests(
+    `insert into requests (id, title, details, team, priority, status)
+     values ($1, $2, $3, $4, $5, 'new')
+     returning ${columns}`,
+    [crypto.randomUUID(), title, details, team, priority],
+  );
   return request;
 }
 
@@ -84,28 +35,32 @@ export async function listRequests({
   team,
   status,
 }: RequestFilter = {}): Promise<WorkRequest[]> {
-  return store()
-    .filter(
-      (request) =>
-        (!team || request.team === team) &&
-        (!status || request.status === status),
-    )
-    .toReversed();
+  return queryRequests(
+    `select ${columns} from requests
+     where ($1::text is null or team = $1)
+       and ($2::text is null or status = $2)
+     order by seq desc`,
+    [team ?? null, status ?? null],
+  );
 }
 
 export async function getRequest(id: string): Promise<WorkRequest | undefined> {
-  return store().find((request) => request.id === id);
+  const [request] = await queryRequests(
+    `select ${columns} from requests where id = $1`,
+    [id],
+  );
+  return request;
 }
 
-/** Returns undefined for an unknown id. Rejects an unknown status with a ZodError. */
-export async function updateRequestStatus(
+/** Returns undefined for an unknown id. Rejects invalid changes with a ZodError. */
+export async function updateRequest(
   id: string,
-  status: unknown,
+  changes: unknown,
 ): Promise<WorkRequest | undefined> {
-  const parsed = z.enum(statuses).parse(status);
-  const requests = store();
-  const index = requests.findIndex((request) => request.id === id);
-  if (index === -1) return undefined;
-  // Replaced, not mutated, so requests already handed out do not change.
-  return (requests[index] = { ...requests[index], status: parsed });
+  const { status } = requestUpdateSchema.parse(changes);
+  const [request] = await queryRequests(
+    `update requests set status = $2 where id = $1 returning ${columns}`,
+    [id, status],
+  );
+  return request;
 }

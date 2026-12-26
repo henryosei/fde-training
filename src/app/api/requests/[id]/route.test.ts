@@ -1,5 +1,6 @@
 import { beforeEach, expect, test } from "vitest";
 import { GET } from "@/app/api/requests/[id]/route";
+import { query } from "@/lib/db";
 import { createRequest } from "@/lib/requests";
 
 function get(id: string) {
@@ -8,8 +9,8 @@ function get(id: string) {
   });
 }
 
-beforeEach(() => {
-  globalThis.workbotRequests = undefined;
+beforeEach(async () => {
+  await query("delete from requests");
 });
 
 test("GET returns the request", async () => {

@@ -1,5 +1,10 @@
 import type { Metadata } from "next";
-import { priorities, priorityLabels, teamLabels, teams } from "@/lib/requests";
+import {
+  priorities,
+  priorityLabels,
+  teamLabels,
+  teams,
+} from "@/lib/request-model";
 import { RequestForm } from "./request-form";
 
 export const metadata: Metadata = {

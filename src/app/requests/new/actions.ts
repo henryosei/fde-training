@@ -2,7 +2,8 @@
 
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { createRequest, requestSchema } from "@/lib/requests";
+import { requestSchema } from "@/lib/request-model";
+import { createRequest } from "@/lib/requests";
 
 const fields = ["title", "details", "team", "priority"] as const;
 type Field = (typeof fields)[number];

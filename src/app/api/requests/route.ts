@@ -1,9 +1,10 @@
 import { connection } from "next/server";
-import { createRequest, listRequests, requestSchema } from "@/lib/requests";
+import { requestSchema } from "@/lib/request-model";
+import { createRequest, listRequests } from "@/lib/requests";
 import type { ErrorResponse } from "./types";
 
 export async function GET() {
-  // Without this the build would prerender the list, which is empty then.
+  // Without this the build would query the database and keep that list.
   await connection();
   return Response.json(await listRequests());
 }

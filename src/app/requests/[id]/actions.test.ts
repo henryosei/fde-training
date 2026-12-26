@@ -1,13 +1,14 @@
 import { refresh } from "next/cache";
 import { beforeEach, expect, test, vi } from "vitest";
 import { changeStatus } from "@/app/requests/[id]/actions";
+import { query } from "@/lib/db";
 import { createRequest, getRequest } from "@/lib/requests";
 
 // refresh throws outside a real Server Action request.
 vi.mock("next/cache", () => ({ refresh: vi.fn() }));
 
-beforeEach(() => {
-  globalThis.workbotRequests = undefined;
+beforeEach(async () => {
+  await query("delete from requests");
   vi.mocked(refresh).mockClear();
 });
 

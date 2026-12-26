@@ -1,5 +1,6 @@
 import { beforeEach, expect, test } from "vitest";
 import { submitRequest } from "@/app/requests/new/actions";
+import { query } from "@/lib/db";
 import { listRequests } from "@/lib/requests";
 
 const valid = {
@@ -15,8 +16,8 @@ function form(fields: Record<string, string>) {
   return data;
 }
 
-beforeEach(() => {
-  globalThis.workbotRequests = undefined;
+beforeEach(async () => {
+  await query("delete from requests");
 });
 
 test("a valid request is saved and redirects to the list", async () => {

@@ -12,8 +12,8 @@ import { submitRequest, type FormState } from "./actions";
 
 type Option = { value: string; label: string };
 
-// Options are props because importing them from @/lib/requests would send Zod
-// and the request store to the browser.
+// Options are props because importing them from @/lib/request-model would send
+// Zod to the browser.
 export function RequestForm({
   teams,
   priorities,
