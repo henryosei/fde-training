@@ -9,7 +9,7 @@
     "lint": "eslint",
     "format": "prettier --write .",
     "typecheck": "next typegen && tsc --noEmit",
-    "check": "pnpm lint && prettier --check . && pnpm typecheck && pnpm build"
+    "check": "pnpm lint && prettier --check . && pnpm typecheck && pnpm build && pnpm --filter workbot-site check"
   },
   "dependencies": {
     "@base-ui/react": "^1.10.0",
