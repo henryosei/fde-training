@@ -1,2 +1,4 @@
+packages:
+  - site
 minimumReleaseAgeExclude:
   - lucide-react@1.95.0
