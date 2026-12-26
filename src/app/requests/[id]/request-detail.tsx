@@ -3,7 +3,7 @@ import {
   StatusBadge,
   TeamBadge,
 } from "@/components/request-badges";
-import type { WorkRequest } from "@/lib/requests";
+import type { WorkRequest } from "@/lib/request-model";
 
 // A fixed time zone, because the server does not know the reader's.
 const dateFormat = new Intl.DateTimeFormat("en", {

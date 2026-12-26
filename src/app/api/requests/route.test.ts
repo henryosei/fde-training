@@ -1,5 +1,6 @@
 import { beforeEach, expect, test, vi } from "vitest";
 import { GET, POST } from "@/app/api/requests/route";
+import { query } from "@/lib/db";
 import { createRequest, listRequests } from "@/lib/requests";
 
 // connection() only works inside a request that Next.js is serving.
@@ -11,8 +12,8 @@ function post(body: string) {
   );
 }
 
-beforeEach(() => {
-  globalThis.workbotRequests = undefined;
+beforeEach(async () => {
+  await query("delete from requests");
 });
 
 test("GET returns every request, newest first", async () => {

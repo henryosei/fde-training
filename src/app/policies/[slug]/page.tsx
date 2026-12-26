@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import Markdown from "react-markdown";
 import { getPolicy, listPolicies } from "@/lib/policies";
-import { teamLabels } from "@/lib/requests";
+import { teamLabels } from "@/lib/request-model";
 
 // Without this an unknown slug shows the 404 page with status 200, because
 // Next.js would send the page shell before notFound() runs.

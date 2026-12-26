@@ -25,7 +25,7 @@ export default function AdminPage() {
 }
 
 async function LiveOverview() {
-  // Without this the build would prerender the counts, which are zero then.
+  // Without this the build would query the database and keep those counts.
   await connection();
   return <Overview requests={await listRequests()} />;
 }

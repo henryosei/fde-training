@@ -1,8 +1,23 @@
 import "server-only";
 
-// The only module that reads process.env. Vercel sets both variables on its
-// deployments; the fallbacks apply on your machine. `||` also covers "".
+// The only module that reads process.env. Vercel sets the first two variables on
+// its deployments; the fallbacks apply on your machine. `||` also covers "".
 export const config = {
   env: process.env.VERCEL_ENV || "development",
   commit: process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7) || "local",
+  /** Undefined turns analytics off. */
+  posthogKey: process.env.POSTHOG_KEY || undefined,
+  posthogHost: process.env.POSTHOG_HOST || "https://us.i.posthog.com",
+  /**
+   * Undefined on your machine means the embedded database. A deployment cannot
+   * keep files, so there it is required. Checked on use, not on import, so
+   * that pages without data still work.
+   */
+  get databaseUrl() {
+    const url = process.env.DATABASE_URL || undefined;
+    if (!url && config.env !== "development") {
+      throw new Error("DATABASE_URL is not set");
+    }
+    return url;
+  },
 };

@@ -1,10 +1,11 @@
 import { beforeEach, expect, test, vi } from "vitest";
+import { query } from "@/lib/db";
+import { requestFilterSchema, type RequestInput } from "@/lib/request-model";
 import {
   createRequest,
   getRequest,
   listRequests,
-  requestFilterSchema,
-  type RequestInput,
+  updateRequest,
 } from "@/lib/requests";
 
 const valid: RequestInput = {
@@ -14,8 +15,8 @@ const valid: RequestInput = {
   priority: "high",
 };
 
-beforeEach(() => {
-  globalThis.workbotRequests = undefined;
+beforeEach(async () => {
+  await query("delete from requests");
 });
 
 test("createRequest stores the request it returns", async () => {
@@ -78,6 +79,38 @@ test("getRequest finds a request by id", async () => {
   expect(await getRequest("unknown")).toBeUndefined();
 });
 
+test("updateRequest changes only the status of that request", async () => {
+  const created = await createRequest(valid);
+  const other = await createRequest(valid);
+
+  const updated = await updateRequest(created.id, {
+    status: "done",
+    title: "Ignored",
+  });
+
+  expect(updated).toEqual({ ...created, status: "done" });
+  expect(await listRequests()).toEqual([other, updated]);
+  expect(await updateRequest("unknown", { status: "done" })).toBeUndefined();
+});
+
+test("updateRequest rejects an unknown status", async () => {
+  const created = await createRequest(valid);
+
+  await expect(
+    updateRequest(created.id, { status: "archived" }),
+  ).rejects.toMatchObject({ issues: [{ path: ["status"] }] });
+  expect(await getRequest(created.id)).toEqual(created);
+});
+
+test("a stored row that is not a valid request is rejected", async () => {
+  const { id } = await createRequest(valid);
+  await query("update requests set team = 'space' where id = $1", [id]);
+
+  await expect(getRequest(id)).rejects.toMatchObject({
+    issues: [{ path: [0, "team"] }],
+  });
+});
+
 test("changing the returned list does not change the stored one", async () => {
   await createRequest(valid);
   (await listRequests()).pop();
@@ -98,7 +131,7 @@ test("listRequests returns only requests that match every filter", async () => {
   const finance = await createRequest({ ...valid, team: "finance" });
   const operations = await createRequest(valid);
   const done = await createRequest(valid);
-  globalThis.workbotRequests!.find(({ id }) => id === done.id)!.status = "done";
+  await updateRequest(done.id, { status: "done" });
 
   expect(await listRequests({ team: "finance" })).toEqual([finance]);
   expect(await listRequests({ status: "new" })).toEqual([operations, finance]);

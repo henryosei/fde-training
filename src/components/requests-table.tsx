@@ -8,7 +8,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { teamLabels, type WorkRequest } from "@/lib/requests";
+import { teamLabels, type WorkRequest } from "@/lib/request-model";
 
 export function RequestsTable({
   requests,

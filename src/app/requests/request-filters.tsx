@@ -6,7 +6,7 @@ import {
   teamLabels,
   teams,
   type RequestFilter,
-} from "@/lib/requests";
+} from "@/lib/request-model";
 
 export function RequestFilters({ filter }: { filter: RequestFilter }) {
   return (

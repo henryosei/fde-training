@@ -5,7 +5,7 @@ import {
   statusLabels,
   teamLabels,
   type WorkRequest,
-} from "@/lib/requests";
+} from "@/lib/request-model";
 
 type BadgeVariant = ComponentProps<typeof Badge>["variant"];
 

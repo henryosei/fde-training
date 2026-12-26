@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { parse } from "yaml";
 import { z } from "zod";
-import { teams } from "@/lib/requests";
+import { teams } from "@/lib/request-model";
 
 const frontMatterSchema = z.object({
   title: z.string().min(1),

@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { statuses, statusLabels, type WorkRequest } from "@/lib/requests";
+import { statuses, statusLabels, type WorkRequest } from "@/lib/request-model";
 import { changeStatus } from "./actions";
 
 export function StatusButtons({

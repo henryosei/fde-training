@@ -1,6 +1,6 @@
 import { RequestsTable } from "@/components/requests-table";
 import { Card } from "@/components/ui/card";
-import { statuses, statusLabels, type WorkRequest } from "@/lib/requests";
+import { statuses, statusLabels, type WorkRequest } from "@/lib/request-model";
 
 /** Expects requests newest first, as listRequests returns them. */
 export function Overview({ requests }: { requests: WorkRequest[] }) {

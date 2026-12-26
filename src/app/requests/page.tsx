@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { RequestsTable } from "@/components/requests-table";
 import { buttonVariants } from "@/components/ui/button";
-import { listRequests, requestFilterSchema } from "@/lib/requests";
+import { requestFilterSchema } from "@/lib/request-model";
+import { listRequests } from "@/lib/requests";
 import { RequestFilters } from "./request-filters";
 
 export const metadata: Metadata = {
@@ -36,7 +38,8 @@ export default function RequestsPage({ searchParams }: PageProps<"/requests">) {
 async function Requests({
   searchParams,
 }: Pick<PageProps<"/requests">, "searchParams">) {
-  // Reading the query also keeps the build from prerendering an empty list.
+  // Without this Next.js would query the database while prerendering.
+  await connection();
   const filter = requestFilterSchema.parse(await searchParams);
   return (
     <>

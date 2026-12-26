@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, test } from "vitest";
 import { RequestFilters } from "@/app/requests/request-filters";
-import type { RequestFilter } from "@/lib/requests";
+import type { RequestFilter } from "@/lib/request-model";
 
 function links(filter: RequestFilter) {
   const markup = renderToStaticMarkup(<RequestFilters filter={filter} />);

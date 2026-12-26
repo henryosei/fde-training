@@ -1,6 +1,10 @@
-import { beforeEach, expect, test } from "vitest";
+import { beforeEach, expect, test, vi } from "vitest";
 import { submitRequest } from "@/app/requests/new/actions";
+import { track } from "@/lib/analytics";
+import { query } from "@/lib/db";
 import { listRequests } from "@/lib/requests";
+
+vi.mock("@/lib/analytics", () => ({ track: vi.fn() }));
 
 const valid = {
   title: "New laptop",
@@ -15,15 +19,24 @@ function form(fields: Record<string, string>) {
   return data;
 }
 
-beforeEach(() => {
-  globalThis.workbotRequests = undefined;
+beforeEach(async () => {
+  await query("delete from requests");
+  vi.mocked(track).mockClear();
 });
 
 test("a valid request is saved and redirects to the list", async () => {
   await expect(submitRequest(null, form(valid))).rejects.toMatchObject({
     digest: expect.stringMatching(/^NEXT_REDIRECT;.*;\/requests;/),
   });
-  expect(await listRequests()).toMatchObject([valid]);
+  const requests = await listRequests();
+  expect(requests).toMatchObject([valid]);
+  // Exactly these: a title or details must never be sent.
+  expect(vi.mocked(track).mock.calls).toEqual([
+    [
+      "request_submitted",
+      { requestId: requests[0].id, team: "operations", priority: "high" },
+    ],
+  ]);
 });
 
 test("every wrong field gets a readable error and nothing is saved", async () => {
@@ -44,6 +57,7 @@ test("every wrong field gets a readable error and nothing is saved", async () =>
     priority: ["Choose a priority"],
   });
   expect(await listRequests()).toEqual([]);
+  expect(track).not.toHaveBeenCalled();
 });
 
 test("a rejected form keeps what the user typed", async () => {
