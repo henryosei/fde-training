@@ -14,17 +14,18 @@ The first features are small, and each ships through its own pull request:
 
 Use pnpm. `pnpm-lock.yaml` is the only lockfile.
 
-| Command                             | What it does                                             |
-| ----------------------------------- | -------------------------------------------------------- |
-| `pnpm install`                      | Install dependencies                                     |
-| `pnpm dev`                          | Start the dev server at http://localhost:3000            |
-| `pnpm check`                        | Run ESLint, Prettier, `tsc` and `next build`, as CI does |
-| `pnpm lint`                         | Run ESLint only                                          |
-| `pnpm format`                       | Format every file with Prettier                          |
-| `pnpm typecheck`                    | Generate route types, then run `tsc`                     |
-| `pnpm build`                        | Build for production                                     |
-| `pnpm start`                        | Serve the production build                               |
-| `pnpm dlx shadcn@latest add <name>` | Add a shadcn/ui component                                |
+| Command                             | What it does                                                     |
+| ----------------------------------- | ---------------------------------------------------------------- |
+| `pnpm install`                      | Install dependencies                                             |
+| `pnpm dev`                          | Start the dev server at http://localhost:3000                    |
+| `pnpm check`                        | Run ESLint, Prettier, `tsc`, Vitest and `next build`, as CI does |
+| `pnpm lint`                         | Run ESLint only                                                  |
+| `pnpm format`                       | Format every file with Prettier                                  |
+| `pnpm typecheck`                    | Generate route types, then run `tsc`                             |
+| `pnpm test`                         | Run the unit tests with Vitest                                   |
+| `pnpm build`                        | Build for production                                             |
+| `pnpm start`                        | Serve the production build                                       |
+| `pnpm dlx shadcn@latest add <name>` | Add a shadcn/ui component                                        |
 
 Claude Code setup in `.claude/`: the skills `/component`, `/api-route`, `/pre-deploy` and `/pr-review`; the reviewers `bug-hunter`, `performance-reviewer` and `security-reviewer`, which `/pr-review` runs in parallel; and a hook in `settings.json` that runs Prettier on each file changed with Edit or Write.
 
