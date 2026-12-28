@@ -9,8 +9,9 @@
     "lint": "eslint",
     "format": "prettier --write .",
     "typecheck": "next typegen && tsc --noEmit",
+    "test": "vitest run",
     "test:live": "vitest run --config vitest.live.config.ts",
-    "check": "pnpm lint && prettier --check . && pnpm typecheck && pnpm build && pnpm --filter workbot-site check"
+    "check": "pnpm lint && prettier --check . && pnpm typecheck && pnpm test && pnpm build && pnpm --filter workbot-site check"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.25.0",
