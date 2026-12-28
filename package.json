@@ -9,6 +9,7 @@
     "lint": "eslint",
     "format": "prettier --write .",
     "typecheck": "next typegen && tsc --noEmit",
+    "test:live": "vitest run --config vitest.live.config.ts",
     "check": "pnpm lint && prettier --check . && pnpm typecheck && pnpm build && pnpm --filter workbot-site check"
   },
   "dependencies": {
