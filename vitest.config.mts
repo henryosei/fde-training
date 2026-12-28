@@ -1,5 +1,5 @@
 import { fileURLToPath, URL } from "node:url";
-import { defineConfig } from "vitest/config";
+import { configDefaults, defineConfig } from "vitest/config";
 
 export default defineConfig({
   resolve: {
@@ -15,6 +15,8 @@ export default defineConfig({
     },
   },
   test: {
+    // These call real providers. See vitest.live.config.ts.
+    exclude: [...configDefaults.exclude, "src/**/*.live.test.ts"],
     env: { DATABASE_URL: "memory://" },
     // Each file starts its own database, in a hook. Many at once are slow.
     hookTimeout: 30_000,

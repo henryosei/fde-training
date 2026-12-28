@@ -20,4 +20,16 @@ export const config = {
     }
     return url;
   },
+  /** Checked on use, so the app runs with a key for only one provider. */
+  get anthropicApiKey() {
+    return required("ANTHROPIC_API_KEY", process.env.ANTHROPIC_API_KEY);
+  },
+  get openaiApiKey() {
+    return required("OPENAI_API_KEY", process.env.OPENAI_API_KEY);
+  },
 };
+
+function required(name: string, value: string | undefined) {
+  if (!value) throw new Error(`${name} is not set`);
+  return value;
+}

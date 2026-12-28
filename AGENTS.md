@@ -60,7 +60,7 @@ A Server Component renders on the server and sends no JavaScript to the browser.
 
 1. Branch from `main`. Keep one feature or fix per branch.
 2. Make small commits with honest messages.
-3. Run `pnpm check` and fix every failure.
+3. Run `pnpm check` and fix every failure. If you changed `src/lib/providers.ts` or upgraded a provider SDK, also run `pnpm test:live`. It calls the real APIs with the keys in `.env.local` and costs money, so CI does not run it.
 4. Open a pull request. GitHub Actions runs the same check.
 5. Merge only when the check is green.
 
