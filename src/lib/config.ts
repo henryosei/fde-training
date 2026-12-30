@@ -20,6 +20,8 @@ export const config = {
     }
     return url;
   },
+  /** Undefined leaves out the web_search tool. */
+  braveSearchKey: process.env.BRAVE_SEARCH_API_KEY || undefined,
   /** Checked on use, so the app runs with a key for only one provider. */
   get anthropicApiKey() {
     return required("ANTHROPIC_API_KEY", process.env.ANTHROPIC_API_KEY);
