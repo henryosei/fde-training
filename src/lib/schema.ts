@@ -15,4 +15,10 @@ export const schema: string[] = [
     status text not null,
     created_at timestamptz not null default now()
   )`,
+  // What the save_note tool saves.
+  `create table if not exists notes (
+    id text primary key,
+    text text not null,
+    created_at timestamptz not null default now()
+  )`,
 ];

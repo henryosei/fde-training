@@ -14,18 +14,19 @@ The first features are small, and each ships through its own pull request:
 
 Use pnpm. `pnpm-lock.yaml` is the only lockfile.
 
-| Command                             | What it does                                                     |
-| ----------------------------------- | ---------------------------------------------------------------- |
-| `pnpm install`                      | Install dependencies                                             |
-| `pnpm dev`                          | Start the dev server at http://localhost:3000                    |
-| `pnpm check`                        | Run ESLint, Prettier, `tsc`, Vitest and `next build`, as CI does |
-| `pnpm lint`                         | Run ESLint only                                                  |
-| `pnpm format`                       | Format every file with Prettier                                  |
-| `pnpm typecheck`                    | Generate route types, then run `tsc`                             |
-| `pnpm test`                         | Run the unit tests with Vitest                                   |
-| `pnpm build`                        | Build for production                                             |
-| `pnpm start`                        | Serve the production build                                       |
-| `pnpm dlx shadcn@latest add <name>` | Add a shadcn/ui component                                        |
+| Command                             | What it does                                                                                                                                  |
+| ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm install`                      | Install dependencies                                                                                                                          |
+| `pnpm dev`                          | Start the dev server at http://localhost:3000                                                                                                 |
+| `pnpm chat`                         | Talk to WorkBot in a terminal, with `/research <question>` and `/cost`. Stop `pnpm dev` first: only one process can use the embedded database |
+| `pnpm check`                        | Run ESLint, Prettier, `tsc`, Vitest and `next build`, as CI does                                                                              |
+| `pnpm lint`                         | Run ESLint only                                                                                                                               |
+| `pnpm format`                       | Format every file with Prettier                                                                                                               |
+| `pnpm typecheck`                    | Generate route types, then run `tsc`                                                                                                          |
+| `pnpm test`                         | Run the unit tests with Vitest                                                                                                                |
+| `pnpm build`                        | Build for production                                                                                                                          |
+| `pnpm start`                        | Serve the production build                                                                                                                    |
+| `pnpm dlx shadcn@latest add <name>` | Add a shadcn/ui component                                                                                                                     |
 
 Claude Code setup in `.claude/`: the skills `/component`, `/api-route`, `/pre-deploy` and `/pr-review`; the reviewers `bug-hunter`, `performance-reviewer` and `security-reviewer`, which `/pr-review` runs in parallel; and a hook in `settings.json` that runs Prettier on each file changed with Edit or Write.
 
@@ -61,7 +62,7 @@ A Server Component renders on the server and sends no JavaScript to the browser.
 
 1. Branch from `main`. Keep one feature or fix per branch.
 2. Make small commits with honest messages.
-3. Run `pnpm check` and fix every failure. If you changed `src/lib/providers.ts` or upgraded a provider SDK, also run `pnpm test:live`. It calls the real APIs with the keys in `.env.local` and costs money, so CI does not run it.
+3. Run `pnpm check` and fix every failure. If you changed `src/lib/providers.ts` or `src/lib/research.ts`, or upgraded a provider SDK, also run `pnpm test:live`. It calls the real APIs with the keys in `.env.local` and costs money, so CI does not run it.
 4. Open a pull request. GitHub Actions runs the same check.
 5. Merge only when the check is green.
 

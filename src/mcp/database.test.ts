@@ -140,6 +140,7 @@ test("db://tables lists the current tables", async () => {
   const [content] = contents;
 
   expect("text" in content && JSON.parse(content.text)).toEqual([
+    { name: "notes", type: "BASE TABLE" },
     { name: 'odd "name', type: "BASE TABLE" },
     { name: "requests", type: "BASE TABLE" },
   ]);

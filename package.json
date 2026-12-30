@@ -9,6 +9,7 @@
     "lint": "eslint",
     "format": "prettier --write .",
     "typecheck": "next typegen && tsc --noEmit",
+    "chat": "node --env-file-if-exists=.env.local --import ./cli/register.mjs cli/chat.mts",
     "test": "vitest run",
     "test:live": "vitest run --config vitest.live.config.ts",
     "check": "pnpm lint && prettier --check . && pnpm typecheck && pnpm test && pnpm build && pnpm --filter workbot-site check"
