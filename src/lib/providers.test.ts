@@ -1,7 +1,14 @@
 import type Anthropic from "@anthropic-ai/sdk";
 import type OpenAI from "openai";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { anthropic, openai, type Completion } from "@/lib/providers";
+import { z } from "zod";
+import {
+  anthropic,
+  openai,
+  type Completion,
+  type Events,
+} from "@/lib/providers";
+import { tool } from "@/lib/tools";
 
 const fetchMock = vi.fn<typeof fetch>();
 const messages: Completion["messages"] = [
@@ -9,6 +16,11 @@ const messages: Completion["messages"] = [
   { role: "assistant", content: "Hello" },
   { role: "user", content: "Where is the café?" },
 ];
+
+const listen = () => ({
+  text: vi.fn<Events["text"]>(),
+  tool: vi.fn<Events["tool"]>(),
+});
 
 beforeEach(() => {
   fetchMock.mockReset();
@@ -221,14 +233,14 @@ test("every model has an id of its own and a price", () => {
 describe("anthropic", () => {
   test("streams text from the default model and resolves with tokens", async () => {
     answer(claude("end_turn"));
-    const onText = vi.fn();
+    const on = listen();
     const tokens = await anthropic().stream(
       { system: "Be brief", messages },
-      onText,
+      on,
     );
 
     expect(tokens).toEqual({ input: 12, output: 34 });
-    expect(onText.mock.calls.flat()).toEqual(pieces);
+    expect(on.text.mock.calls.flat()).toEqual(pieces);
     const { url, headers, body } = sent();
     expect(url).toBe("https://api.anthropic.com/v1/messages");
     expect(headers.get("authorization")).toBe("Bearer test-anthropic");
@@ -243,7 +255,7 @@ describe("anthropic", () => {
 
   test("uses the model it is given", async () => {
     answer(claude("end_turn"));
-    await anthropic().stream({ model: "claude-haiku-5-5", messages }, vi.fn());
+    await anthropic().stream({ model: "claude-haiku-5-5", messages }, listen());
     expect(sent().body.model).toBe("claude-haiku-5-5");
   });
 
@@ -251,7 +263,7 @@ describe("anthropic", () => {
     "rejects on %s",
     async (reason) => {
       answer(claude(reason));
-      await expect(anthropic().stream({ messages }, vi.fn())).rejects.toThrow(
+      await expect(anthropic().stream({ messages }, listen())).rejects.toThrow(
         `did not finish: ${reason}`,
       );
     },
@@ -266,14 +278,11 @@ describe("anthropic", () => {
 describe("openai", () => {
   test("streams text from the default model and resolves with tokens", async () => {
     answer([...gptStart, gptEnd("completed")]);
-    const onText = vi.fn();
-    const tokens = await openai().stream(
-      { system: "Be brief", messages },
-      onText,
-    );
+    const on = listen();
+    const tokens = await openai().stream({ system: "Be brief", messages }, on);
 
     expect(tokens).toEqual({ input: 12, output: 34 });
-    expect(onText.mock.calls.flat()).toEqual(pieces);
+    expect(on.text.mock.calls.flat()).toEqual(pieces);
     const { url, headers, body } = sent();
     expect(url).toBe("https://api.openai.com/v1/responses");
     expect(headers.get("authorization")).toBe("Bearer test-openai");
@@ -288,7 +297,7 @@ describe("openai", () => {
 
   test("uses the model it is given", async () => {
     answer([...gptStart, gptEnd("completed")]);
-    await openai().stream({ model: "gpt-6-luna", messages }, vi.fn());
+    await openai().stream({ model: "gpt-6-luna", messages }, listen());
     expect(sent().body.model).toBe("gpt-6-luna");
   });
 
@@ -313,7 +322,7 @@ describe("openai", () => {
     ["the stream ended early", []],
   ])("rejects on %s", async (reason, end) => {
     answer([...gptStart, ...end]);
-    await expect(openai().stream({ messages }, vi.fn())).rejects.toThrow(
+    await expect(openai().stream({ messages }, listen())).rejects.toThrow(
       `did not finish: ${reason}`,
     );
   });
@@ -336,16 +345,16 @@ describe.each([
   test("a rate limit and server errors, three times", async () => {
     [429, 500, 503].forEach(fail);
     answer(events);
-    const onText = vi.fn();
-    await provider().stream({ messages }, onText);
-    expect(onText.mock.calls.flat()).toEqual(pieces);
+    const on = listen();
+    await provider().stream({ messages }, on);
+    expect(on.text.mock.calls.flat()).toEqual(pieces);
     expect(fetchMock).toHaveBeenCalledTimes(4);
   });
 
   test("then gives up", async () => {
     [429, 429, 429, 429].forEach(fail);
     await expect(
-      provider().stream({ messages }, vi.fn()),
+      provider().stream({ messages }, listen()),
     ).rejects.toMatchObject({ status: 429 });
     expect(fetchMock).toHaveBeenCalledTimes(4);
   });
@@ -353,7 +362,7 @@ describe.each([
   test("but not a bad request", async () => {
     fail(400);
     await expect(
-      provider().stream({ messages }, vi.fn()),
+      provider().stream({ messages }, listen()),
     ).rejects.toMatchObject({ status: 400 });
     expect(fetchMock).toHaveBeenCalledOnce();
   });
@@ -368,7 +377,189 @@ describe.each([
       },
     });
     fetchMock.mockResolvedValue(eventStream(body));
-    await expect(provider().stream({ messages }, vi.fn())).rejects.toThrow();
+    await expect(provider().stream({ messages }, listen())).rejects.toThrow();
     expect(fetchMock).toHaveBeenCalledOnce();
   });
+});
+
+type Sent = { id: string; name: string; json: string };
+
+/** A round in which Claude calls tools. */
+const claudeCalls = (sent: Sent[]): ClaudeEvent[] => {
+  const events = claude("tool_use");
+  const blocks = sent.flatMap(({ id, name, json }, i): ClaudeEvent[] => [
+    {
+      type: "content_block_start",
+      index: i + 2,
+      content_block: {
+        type: "tool_use",
+        id,
+        name,
+        input: {},
+        caller: { type: "direct" },
+      },
+    },
+    {
+      type: "content_block_delta",
+      index: i + 2,
+      delta: { type: "input_json_delta", partial_json: json },
+    },
+    { type: "content_block_stop", index: i + 2 },
+  ]);
+  return [...events.slice(0, -2), ...blocks, ...events.slice(-2)];
+};
+
+const gptReasoning = {
+  type: "reasoning" as const,
+  id: "rs_1",
+  summary: [],
+  encrypted_content: "sealed",
+};
+
+const gptCalls = (sent: Sent[]): GptEvent[] => [
+  ...gptStart,
+  gptEnd("completed", {
+    output: [
+      gptReasoning,
+      ...sent.map(({ id, name, json }) => ({
+        type: "function_call" as const,
+        call_id: id,
+        name,
+        arguments: json,
+      })),
+    ],
+  }),
+];
+
+const run = vi.fn(async ({ a, b }: { a: number; b: number }) => String(a + b));
+const add = tool({
+  name: "add",
+  description: "Add two numbers.",
+  inputSchema: z.object({ a: z.number(), b: z.number().default(1) }),
+  run,
+});
+const bodies = () =>
+  fetchMock.mock.calls.map(([, init]) => JSON.parse(String(init?.body)));
+
+describe.each([
+  {
+    name: "anthropic",
+    provider: anthropic,
+    calls: claudeCalls,
+    end: claude("end_turn"),
+    results: (body: { messages: { content: unknown }[] }) =>
+      body.messages.at(-1)?.content,
+    result: (id: string, content: string, is_error: boolean) => ({
+      type: "tool_result",
+      tool_use_id: id,
+      content,
+      is_error,
+    }),
+  },
+  {
+    name: "openai",
+    provider: openai,
+    calls: gptCalls,
+    end: [...gptStart, gptEnd("completed")],
+    results: (body: { input: unknown[] }) => body.input.slice(-2),
+    result: (id: string, output: string) => ({
+      type: "function_call_output",
+      call_id: id,
+      output,
+    }),
+  },
+])("$name tools", ({ provider, calls, end, results, result }) => {
+  beforeEach(() => {
+    run.mockClear();
+  });
+
+  test("run, and their results go back until the model answers", async () => {
+    answer(
+      calls([
+        { id: "call_1", name: "add", json: '{"a":2,"b":3}' },
+        { id: "call_2", name: "subtract", json: "{}" },
+      ]),
+    );
+    answer(end);
+    const on = listen();
+
+    const tokens = await provider().stream({ messages, tools: [add] }, on);
+
+    const unknown = 'There is no tool named "subtract". Tools: add';
+    expect(tokens).toEqual({ input: 24, output: 68 });
+    expect(on.text.mock.calls.flat()).toEqual([...pieces, ...pieces]);
+    expect(on.tool.mock.calls.flat()).toHaveLength(2);
+    expect(on.tool.mock.calls.flat()).toEqual(
+      expect.arrayContaining([
+        { name: "add", input: { a: 2, b: 3 }, result: "5", failed: false },
+        { name: "subtract", input: {}, result: unknown, failed: true },
+      ]),
+    );
+    const [first, second] = bodies();
+    expect(second.tools).toEqual(first.tools);
+    expect(results(second)).toEqual([
+      result("call_1", "5", false),
+      result("call_2", unknown, true),
+    ]);
+  });
+
+  test("stop after 8 rounds", async () => {
+    for (let i = 0; i < 9; i++) {
+      answer(calls([{ id: `call_${i}`, name: "add", json: '{"a":1}' }]));
+    }
+
+    await expect(
+      provider().stream({ messages, tools: [add] }, listen()),
+    ).rejects.toThrow("did not finish in 8 rounds");
+
+    expect(fetchMock).toHaveBeenCalledTimes(8);
+    expect(run).toHaveBeenCalledTimes(7);
+  });
+});
+
+const addSchema = {
+  type: "object",
+  properties: { a: { type: "number" }, b: { type: "number", default: 1 } },
+  required: ["a"],
+};
+
+test("anthropic gets the tools and its own reply back", async () => {
+  answer(claudeCalls([{ id: "call_1", name: "add", json: '{"a":2}' }]));
+  answer(claude("end_turn"));
+  await anthropic().stream({ messages, tools: [add] }, listen());
+
+  const [first, second] = bodies();
+  expect(first.tools).toMatchObject([
+    { name: "add", description: "Add two numbers.", input_schema: addSchema },
+  ]);
+  expect(second.messages.slice(0, -2)).toEqual(messages);
+  expect(second.messages.at(-2)).toMatchObject({
+    role: "assistant",
+    content: [
+      { type: "thinking", signature: "signed" },
+      { type: "text", text: pieces.join("") },
+      { type: "tool_use", id: "call_1", name: "add", input: { a: 2 } },
+    ],
+  });
+});
+
+test("openai gets the tools and its own output back", async () => {
+  answer(gptCalls([{ id: "call_1", name: "add", json: '{"a":2}' }]));
+  answer([...gptStart, gptEnd("completed")]);
+  await openai().stream({ messages, tools: [add] }, listen());
+
+  const [first, second] = bodies();
+  expect(first.tools).toMatchObject([
+    { type: "function", name: "add", strict: false, parameters: addSchema },
+  ]);
+  expect(second.input.slice(0, -1)).toEqual([
+    ...messages,
+    gptReasoning,
+    {
+      type: "function_call",
+      call_id: "call_1",
+      name: "add",
+      arguments: '{"a":2}',
+    },
+  ]);
 });

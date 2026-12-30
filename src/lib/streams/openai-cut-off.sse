@@ -1,0 +1,27 @@
+event: response.created
+data: {"type":"response.created","sequence_number":0,"response":{"id":"resp_1","object":"response","created_at":1798500000,"status":"in_progress","error":null,"incomplete_details":null,"model":"gpt-6.3-astra","output":[],"parallel_tool_calls":true,"store":false,"usage":null}}
+
+event: response.in_progress
+data: {"type":"response.in_progress","sequence_number":1,"response":{"id":"resp_1","object":"response","created_at":1798500000,"status":"in_progress","error":null,"incomplete_details":null,"model":"gpt-6.3-astra","output":[],"parallel_tool_calls":true,"store":false,"usage":null}}
+
+event: response.output_item.added
+data: {"type":"response.output_item.added","sequence_number":2,"output_index":0,"item":{"id":"fc_1234xyz","type":"function_call","status":"in_progress","arguments":"","call_id":"call_1234xyz","name":"get_weather"}}
+
+event: response.function_call_arguments.delta
+data: {"type":"response.function_call_arguments.delta","sequence_number":3,"item_id":"fc_1234xyz","output_index":0,"delta":"{\""}
+
+event: response.function_call_arguments.delta
+data: {"type":"response.function_call_arguments.delta","sequence_number":4,"item_id":"fc_1234xyz","output_index":0,"delta":"location"}
+
+event: response.function_call_arguments.delta
+data: {"type":"response.function_call_arguments.delta","sequence_number":5,"item_id":"fc_1234xyz","output_index":0,"delta":"\":\""}
+
+event: response.function_call_arguments.delta
+data: {"type":"response.function_call_arguments.delta","sequence_number":6,"item_id":"fc_1234xyz","output_index":0,"delta":"Paris"}
+
+event: response.output_item.done
+data: {"type":"response.output_item.done","sequence_number":7,"output_index":0,"item":{"id":"fc_1234xyz","type":"function_call","status":"incomplete","arguments":"{\"location\":\"Paris","call_id":"call_1234xyz","name":"get_weather"}}
+
+event: response.incomplete
+data: {"type":"response.incomplete","sequence_number":8,"response":{"id":"resp_1","object":"response","created_at":1798500000,"status":"incomplete","error":null,"incomplete_details":{"reason":"max_output_tokens"},"model":"gpt-6.3-astra","output":[{"id":"fc_1234xyz","type":"function_call","status":"incomplete","arguments":"{\"location\":\"Paris","call_id":"call_1234xyz","name":"get_weather"}],"parallel_tool_calls":true,"store":false,"usage":{"input_tokens":61,"input_tokens_details":{"cached_tokens":0},"output_tokens":12,"output_tokens_details":{"reasoning_tokens":0},"total_tokens":73}}}
+
