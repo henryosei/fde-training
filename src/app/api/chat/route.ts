@@ -7,13 +7,26 @@ import {
   toUIMessageStream,
 } from "ai";
 import { chatModel, chatTools } from "@/lib/chat";
+import { limitChat } from "@/lib/rate-limit";
 import { systemPrompt } from "@/lib/system-prompt";
 import { chatSchema, type ErrorResponse } from "./types";
 
+// About 50,000 tokens. Counts the whole conversation, because the model reads
+// all of it again for every message.
+const maxCharacters = 200_000;
+
 export async function POST(request: Request) {
-  // Malformed JSON becomes undefined, which fails the schema.
-  const body: unknown = await request.json().catch(() => undefined);
-  const input = chatSchema.safeParse(body);
+  const text = await request.text();
+  if (text.length > maxCharacters) {
+    return Response.json(
+      {
+        error: "Request too large",
+        message: "This conversation is too long. Start a new one.",
+      } satisfies ErrorResponse,
+      { status: 413 },
+    );
+  }
+  const input = chatSchema.safeParse(parseJson(text));
   if (!input.success) {
     return Response.json(
       {
@@ -36,6 +49,17 @@ export async function POST(request: Request) {
     );
   }
 
+  const retryAfter = await limitChat(addressOf(request));
+  if (retryAfter) {
+    return Response.json(
+      {
+        error: "Too many requests",
+        message: `Too many messages. Try again in ${duration(retryAfter)}.`,
+      } satisfies ErrorResponse,
+      { status: 429, headers: { "Retry-After": String(retryAfter) } },
+    );
+  }
+
   const result = streamText({
     model: chatModel(),
     instructions: systemPrompt,
@@ -55,4 +79,29 @@ export async function POST(request: Request) {
   return createUIMessageStreamResponse({
     stream: toUIMessageStream({ stream: result.stream }),
   });
+}
+
+/** Malformed JSON becomes undefined, which fails the schema. */
+function parseJson(text: string): unknown {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * Vercel replaces this header with the address that connected. On a host that
+ * only adds to it, a visitor can write the first part, so change this there.
+ */
+function addressOf(request: Request): string {
+  const forwarded = request.headers.get("x-forwarded-for");
+  return forwarded?.split(",")[0].trim() || "unknown";
+}
+
+function duration(seconds: number): string {
+  const minutes = Math.ceil(seconds / 60);
+  if (minutes < 60) return minutes === 1 ? "a minute" : `${minutes} minutes`;
+  const hours = Math.ceil(minutes / 60);
+  return hours === 1 ? "an hour" : `${hours} hours`;
 }

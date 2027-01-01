@@ -31,7 +31,7 @@ export function Chat({
    */
   onSave?: (messages: UIMessage[]) => void;
 }) {
-  const { messages, status, sendMessage, regenerate, stop } = useChat({
+  const { messages, status, error, sendMessage, regenerate, stop } = useChat({
     id,
     messages: initialMessages,
     // Also after a stop, a failure, or leaving for another conversation.
@@ -110,7 +110,7 @@ export function Chat({
         )}
         {status === "error" && (
           <div role="alert" className="flex items-center gap-3 text-sm">
-            <p className="text-destructive">WorkBot could not answer.</p>
+            <p className="text-destructive">{explain(error)}</p>
             <Button
               variant="outline"
               size="sm"
@@ -153,4 +153,15 @@ export function Chat({
       </form>
     </div>
   );
+}
+
+/** What the API wrote for the reader, if anything. The SDK keeps its JSON. */
+function explain(error: Error | undefined): string {
+  try {
+    const { message } = JSON.parse(error?.message ?? "");
+    if (typeof message === "string") return message;
+  } catch {
+    // Not from the API, such as a lost connection.
+  }
+  return "WorkBot could not answer.";
 }

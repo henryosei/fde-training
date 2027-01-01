@@ -24,4 +24,9 @@ export const chatSchema = z.object({
     .min(1),
 });
 
-export type ErrorResponse = { error: string; issues?: z.core.$ZodIssue[] };
+export type ErrorResponse = {
+  error: string;
+  issues?: z.core.$ZodIssue[];
+  /** Written for the reader, when there is something they can do. */
+  message?: string;
+};
