@@ -13,6 +13,9 @@ function linkAt(pathname: string, href = "/admin") {
 
 test("the link to the current page is marked for screen readers", () => {
   expect(linkAt("/admin")).toContain('aria-current="page"');
+  expect(linkAt("/admin/assistant", "/admin/assistant")).toContain(
+    'aria-current="page"',
+  );
   expect(linkAt("/admin/settings", "/admin/settings")).toContain(
     'aria-current="page"',
   );

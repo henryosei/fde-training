@@ -7,6 +7,7 @@ import { buttonVariants } from "@/components/ui/button";
 // Add a link here with each new page under /admin.
 const links = [
   { href: "/admin", label: "Overview" },
+  { href: "/admin/assistant", label: "Assistant" },
   { href: "/admin/settings", label: "Settings" },
 ];
 
