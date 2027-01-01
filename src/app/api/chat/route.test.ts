@@ -1,12 +1,15 @@
 import { simulateReadableStream } from "ai";
 import { MockLanguageModelV4 } from "ai/test";
-import { beforeEach, expect, test, vi } from "vitest";
+import { beforeAll, beforeEach, expect, test, vi } from "vitest";
 import { POST } from "@/app/api/chat/route";
 import { chatModel } from "@/lib/chat";
+import { query } from "@/lib/db";
+import { limitChat } from "@/lib/rate-limit";
 import { systemPrompt } from "@/lib/system-prompt";
 
 // Only the model is fake. The tools are the real ones.
 vi.mock("@/lib/chat", { spy: true });
+vi.mock("@/lib/rate-limit", { spy: true });
 
 type StreamResult = Awaited<ReturnType<MockLanguageModelV4["doStream"]>>;
 type StreamPart =
@@ -78,7 +81,14 @@ const toolCall = (part: object) => ({
   parts: [{ type: "tool-calculator", toolCallId: "call-0", ...part }],
 });
 
-beforeEach(() => {
+// Starts the database, so that no test waits for it.
+beforeAll(async () => {
+  await query("select 1");
+});
+
+beforeEach(async () => {
+  await query("delete from rate_limits");
+  vi.mocked(limitChat).mockClear();
   vi.mocked(chatModel).mockReset();
 });
 
@@ -234,4 +244,59 @@ test.each([
   expect(response.status).toBe(400);
   expect(await response.json()).toEqual({ error: "Invalid messages" });
   expect(chatModel).not.toHaveBeenCalled();
+});
+
+test.each([
+  [1, "a minute"],
+  [61, "2 minutes"],
+  [3600, "an hour"],
+  [24 * 3600, "24 hours"],
+])("POST answers 429 when there are %i seconds to wait", async (wait, text) => {
+  vi.mocked(limitChat).mockResolvedValueOnce(wait);
+
+  const response = await post({ id: "chat-1", messages: [user("Hi")] });
+
+  expect(response.status).toBe(429);
+  expect(response.headers.get("retry-after")).toBe(String(wait));
+  expect(await response.json()).toEqual({
+    error: "Too many requests",
+    message: `Too many messages. Try again in ${text}.`,
+  });
+  expect(chatModel).not.toHaveBeenCalled();
+});
+
+test("POST counts by the visitor's address, and only valid messages", async () => {
+  mockModel(says("Hello"));
+  const send = (body: object) =>
+    POST(
+      new Request("http://localhost/api/chat", {
+        method: "POST",
+        headers: { "x-forwarded-for": "203.0.113.1, 10.0.0.1" },
+        body: JSON.stringify(body),
+      }),
+    );
+
+  await send({ id: "chat-1", messages: [] });
+  expect(limitChat).not.toHaveBeenCalled();
+
+  await (await send({ id: "chat-1", messages: [user("Hi")] })).text();
+  expect(limitChat).toHaveBeenCalledExactlyOnceWith("203.0.113.1");
+});
+
+test("POST answers 413 to a conversation that is too long", async () => {
+  mockModel(says("Hello"));
+  const size = (length: number) => {
+    const body = { id: "chat-1", messages: [user("")] };
+    const rest = length - JSON.stringify(body).length;
+    return post({ ...body, messages: [user("x".repeat(rest))] });
+  };
+
+  const response = await size(200_001);
+  expect(response.status).toBe(413);
+  expect(await response.json()).toMatchObject({
+    message: "This conversation is too long. Start a new one.",
+  });
+  expect(limitChat).not.toHaveBeenCalled();
+
+  expect((await size(200_000)).status).toBe(200);
 });

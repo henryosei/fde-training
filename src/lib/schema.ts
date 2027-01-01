@@ -21,4 +21,10 @@ export const schema: string[] = [
     text text not null,
     created_at timestamptz not null default now()
   )`,
+  // How often something happened since its window began. See rate-limit.ts.
+  `create table if not exists rate_limits (
+    key text primary key,
+    count integer not null,
+    resets_at timestamptz not null
+  )`,
 ];

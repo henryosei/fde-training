@@ -31,3 +31,20 @@ test.each<[Status, { dot: boolean; stop: boolean; retry: boolean }]>([
   }).toEqual(shown);
   expect(html.includes(">Send<")).toBe(!shown.stop);
 });
+
+test.each([
+  [
+    '{"error":"Too many requests","message":"Wait a minute."}',
+    "Wait a minute.",
+  ],
+  ['{"error":"Invalid messages"}', "WorkBot could not answer."],
+  ["Failed to fetch", "WorkBot could not answer."],
+])("explains the error %s", (message, shown) => {
+  vi.mocked(useChat).mockReturnValue({
+    status: "error",
+    error: new Error(message),
+    messages: [],
+  } as unknown as ReturnType<typeof useChat>);
+
+  expect(renderToStaticMarkup(<Chat id="chat-1" />)).toContain(shown);
+});
