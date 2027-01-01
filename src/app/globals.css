@@ -128,3 +128,37 @@
     @apply font-sans;
   }
 }
+
+/* The classes that rehype-highlight puts on code. See
+   src/components/markdown.tsx. */
+@layer components {
+  .hljs-comment,
+  .hljs-quote,
+  .hljs-meta {
+    @apply text-muted-foreground;
+  }
+  .hljs-keyword,
+  .hljs-selector-tag,
+  .hljs-name,
+  .hljs-deletion {
+    @apply text-red-700 dark:text-red-300;
+  }
+  .hljs-string,
+  .hljs-regexp,
+  .hljs-addition {
+    @apply text-green-800 dark:text-green-300;
+  }
+  .hljs-number,
+  .hljs-literal,
+  .hljs-attr,
+  .hljs-attribute,
+  .hljs-variable,
+  .hljs-built_in {
+    @apply text-blue-700 dark:text-blue-300;
+  }
+  .hljs-title,
+  .hljs-type,
+  .hljs-section {
+    @apply text-purple-700 dark:text-purple-300;
+  }
+}
