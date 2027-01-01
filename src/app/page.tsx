@@ -38,9 +38,15 @@ export default function Home() {
         operations, finance and support teams, and for the customers they serve.
       </p>
       <div className="mt-8 flex flex-wrap gap-3">
-        <Link href="/admin/settings" className={buttonVariants({ size: "lg" })}>
-          Open settings
+        <Link href="/chat" className={buttonVariants({ size: "lg" })}>
+          Ask WorkBot
           <ArrowRight aria-hidden />
+        </Link>
+        <Link
+          href="/admin/settings"
+          className={cn(buttonVariants({ variant: "outline", size: "lg" }))}
+        >
+          Open settings
         </Link>
         {/* Route handlers need a plain link: they have no client navigation. */}
         <a

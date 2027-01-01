@@ -29,6 +29,18 @@ export const config = {
   get openaiApiKey() {
     return required("OPENAI_API_KEY", process.env.OPENAI_API_KEY);
   },
+  /** Whose model answers in the chat. */
+  get chatProvider() {
+    const name = process.env.CHAT_PROVIDER || "anthropic";
+    if (name !== "anthropic" && name !== "openai") {
+      throw new Error('CHAT_PROVIDER must be "anthropic" or "openai"');
+    }
+    return name;
+  },
+  /** Undefined means the provider's default model. */
+  get chatModel() {
+    return process.env.CHAT_MODEL || undefined;
+  },
 };
 
 function required(name: string, value: string | undefined) {
