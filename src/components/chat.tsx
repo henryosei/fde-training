@@ -7,12 +7,12 @@ import {
   useEffectEvent,
   useLayoutEffect,
   useRef,
-  type KeyboardEvent,
   type SubmitEvent,
 } from "react";
 import { Message } from "@/components/message";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { submitOnEnter } from "@/lib/submit-on-enter";
 
 /**
  * A conversation with WorkBot. Fills its parent, which has to set a height. Give
@@ -74,18 +74,6 @@ export function Chat({
     event.currentTarget.reset();
   }
 
-  function onKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
-    // While composing, as in Japanese, Enter accepts a suggestion.
-    if (
-      event.key === "Enter" &&
-      !event.shiftKey &&
-      !event.nativeEvent.isComposing
-    ) {
-      event.preventDefault();
-      event.currentTarget.form?.requestSubmit();
-    }
-  }
-
   return (
     <div className="flex h-full min-h-0 flex-col gap-4">
       <div
@@ -127,7 +115,7 @@ export function Chat({
           aria-label="Message"
           placeholder="Ask WorkBot"
           rows={1}
-          onKeyDown={onKeyDown}
+          onKeyDown={submitOnEnter}
           className="max-h-40 min-h-10 resize-none"
         />
         {/* The keys keep React from turning Stop into Send during a click,
