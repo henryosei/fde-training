@@ -7,8 +7,9 @@ export const perAddress = { max: 20, seconds: 60 };
 export const perDay = { max: 500, seconds: 24 * 60 * 60 };
 
 /**
- * Counts a chat message from this address. Returns 0 if it may go on, or else
- * the seconds to wait. In the database, because instances share no memory.
+ * Counts a message from this address, to the chat or to /api/generate. Returns
+ * 0 if it may go on, or else the seconds to wait. In the database, because
+ * instances share no memory.
  */
 export async function limitChat(address: string): Promise<number> {
   return (
@@ -45,4 +46,21 @@ async function count(
     );
   }
   return row.count > max ? Math.max(row.wait, 1) : 0;
+}
+
+/**
+ * Vercel replaces this header with the address that connected. On a host that
+ * only adds to it, a visitor can write the first part, so change this there.
+ */
+export function addressOf(request: Request): string {
+  const forwarded = request.headers.get("x-forwarded-for");
+  return forwarded?.split(",")[0].trim() || "unknown";
+}
+
+/** Seconds in words, such as "2 minutes". Rounds up. */
+export function duration(seconds: number): string {
+  const minutes = Math.ceil(seconds / 60);
+  if (minutes < 60) return minutes === 1 ? "a minute" : `${minutes} minutes`;
+  const hours = Math.ceil(minutes / 60);
+  return hours === 1 ? "an hour" : `${hours} hours`;
 }

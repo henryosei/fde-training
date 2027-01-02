@@ -5,6 +5,7 @@ import {
   createRequest,
   getRequest,
   listRequests,
+  requestSummary,
   updateRequest,
 } from "@/lib/requests";
 
@@ -69,6 +70,38 @@ test("listRequests returns the newest request first", async () => {
 
   expect(first.id).not.toBe(second.id);
   expect(await listRequests()).toEqual([second, first]);
+});
+
+test("requestSummary counts requests by status, team and priority", async () => {
+  await createRequest(valid);
+  await createRequest({ ...valid, priority: "low" });
+  const done = await createRequest({ ...valid, team: "finance" });
+  await updateRequest(done.id, { status: "done" });
+
+  expect(await requestSummary()).toEqual({
+    total: 3,
+    byStatus: { new: 2, "in-progress": 0, done: 1 },
+    byTeam: { operations: 2, finance: 1, support: 0 },
+    byPriority: { low: 1, medium: 0, high: 2, urgent: 0 },
+    latest: await listRequests(),
+  });
+});
+
+test("requestSummary returns only the 10 latest requests", async () => {
+  for (let i = 0; i < 11; i++) await createRequest(valid);
+
+  const { total, latest } = await requestSummary();
+
+  expect(total).toBe(11);
+  expect(latest).toEqual((await listRequests()).slice(0, 10));
+});
+
+test("requestSummary counts 0 when there are no requests", async () => {
+  expect(await requestSummary()).toMatchObject({
+    total: 0,
+    byStatus: { new: 0, "in-progress": 0, done: 0 },
+    latest: [],
+  });
 });
 
 test("getRequest finds a request by id", async () => {

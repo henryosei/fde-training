@@ -7,7 +7,7 @@ import {
   toUIMessageStream,
 } from "ai";
 import { chatModel, chatTools } from "@/lib/chat";
-import { limitChat } from "@/lib/rate-limit";
+import { addressOf, duration, limitChat } from "@/lib/rate-limit";
 import { systemPrompt } from "@/lib/system-prompt";
 import { chatSchema, type ErrorResponse } from "./types";
 
@@ -88,20 +88,4 @@ function parseJson(text: string): unknown {
   } catch {
     return undefined;
   }
-}
-
-/**
- * Vercel replaces this header with the address that connected. On a host that
- * only adds to it, a visitor can write the first part, so change this there.
- */
-function addressOf(request: Request): string {
-  const forwarded = request.headers.get("x-forwarded-for");
-  return forwarded?.split(",")[0].trim() || "unknown";
-}
-
-function duration(seconds: number): string {
-  const minutes = Math.ceil(seconds / 60);
-  if (minutes < 60) return minutes === 1 ? "a minute" : `${minutes} minutes`;
-  const hours = Math.ceil(minutes / 60);
-  return hours === 1 ? "an hour" : `${hours} hours`;
 }
